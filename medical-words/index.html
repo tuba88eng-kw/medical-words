@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>醫學詞彙學習播放器 | 四大分類 · 清爽專業版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef5fc 0%, #dcf0fa 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans TC', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+            padding: 28px 24px;
+            min-height: 100vh;
+        }
+
+        /* 主容器 */
+        .master-container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        /* 頁首區塊 */
+        .hero {
+            background: linear-gradient(115deg, #0a2f44 0%, #135e7c 100%);
+            border-radius: 44px;
+            padding: 1.8rem 2rem;
+            margin-bottom: 28px;
+            color: white;
+            box-shadow: 0 15px 30px -12px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .hero h1 .badge-count {
+            background: #ffda9e;
+            color: #0a2f44;
+            font-size: 1rem;
+            padding: 0.2rem 1rem;
+            border-radius: 60px;
+            font-weight: 600;
+        }
+
+        .hero-sub {
+            margin-top: 12px;
+            opacity: 0.9;
+            font-size: 0.95rem;
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        /* 控制欄 */
+        .control-bar {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-radius: 60px;
+            padding: 0.7rem 1.8rem;
+            margin-bottom: 36px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .status-group {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .live-badge {
+            background: #eef2f8;
+            border-radius: 40px;
+            padding: 5px 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1d5a7a;
+        }
+
+        .now-playing-card {
+            background: #1d5a7a;
+            color: white;
+            border-radius: 40px;
+            padding: 5px 22px;
+            font-size: 0.85rem;
+            max-width: 400px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+        }
+
+        .stop-all-btn {
+            background: #d9534f;
+            border: none;
+            padding: 7px 26px;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stop-all-btn:hover {
+            background: #b33a36;
+            transform: scale(0.97);
+        }
+
+        /* 四大分類區塊 */
+        .section {
+            margin-bottom: 48px;
+            background: transparent;
+        }
+
+        /* 分類標題行：深藍底色、單圖示、圓角設計 */
+        .section-header {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: #0a2f44;
+            padding: 12px 24px;
+            border-radius: 60px;
+            margin-bottom: 24px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s;
+        }
+
+        .section-icon {
+            font-size: 1.8rem;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+        }
+
+        .section-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+            color: white;
+            background: transparent;
+        }
+
+        .section-sub {
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #eef5fc;
+            backdrop-filter: blur(2px);
+        }
+
+        /* 網格 : 每個分類內獨立網格 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 24px;
+        }
+
+        /* 卡片風格 - 清爽白 */
+        .card {
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2edf2;
+        }
+
+        .card.playing {
+            background: #f0faff;
+            box-shadow: 0 0 0 3px #2c7da0, 0 12px 24px -12px #2c7da0;
+            border-color: transparent;
+        }
+
+        .card-content {
+            padding: 1.3rem 1.2rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .term-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .term-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #103d4e;
+            word-break: break-word;
+        }
+
+        .mini-tag {
+            background: #e2ecf3;
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #2f6c84;
+        }
+
+        .pronounce-box {
+            font-size: 0.82rem;
+            font-family: 'Courier New', monospace;
+            background: #f5fafd;
+            padding: 6px 10px;
+            border-radius: 24px;
+            color: #1d5f7a;
+        }
+
+        .syllable-line {
+            font-size: 0.72rem;
+            color: #5f859c;
+            border-left: 3px solid #b9d4e4;
+            padding-left: 12px;
+            margin: 3px 0;
+        }
+
+        .chinese-meaning {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1c6b8c;
+            background: #f0f6fa;
+            display: inline-block;
+            width: fit-content;
+            padding: 3px 14px;
+            border-radius: 60px;
+        }
+
+        .play-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .play-btn {
+            background: #e6f0f7;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            cursor: pointer;
+            color: #155f7c;
+            transition: 0.15s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .play-btn:hover {
+            background: #cde1ed;
+            transform: scale(1.02);
+            color: #0b425a;
+        }
+
+        .status-chip {
+            background: #eff3f6;
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #346f8a;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #dee9f0;
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #2c7da0;
+            border-radius: 10px;
+            transition: width 0.08s linear;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 45px;
+            background: rgba(255, 255, 240, 0.7);
+            padding: 14px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            color: #285f78;
+        }
+
+        @media (max-width: 750px) {
+            .term-name {
+                font-size: 1.25rem;
+            }
+            .hero h1 {
+                font-size: 1.5rem;
+            }
+            .section-title {
+                font-size: 1.2rem;
+            }
+            .control-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .now-playing-card {
+                white-space: normal;
+                text-align: center;
+            }
+            .section-header {
+                padding: 10px 18px;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="master-container">
+    <div class="hero">
+        <h1>
+            📚 醫學生進階詞庫 · 24術語
+            <span class="badge-count">MP3 播放器｜四大分類</span>
+        </h1>
+        <div class="hero-sub">
+            <span>🔍 內視鏡與檢查類 (Scopy/Scope)</span>
+            <span>🩺 發炎類 (Itis)</span>
+            <span>✂️ 切除手術類 (Ectomy)</span>
+            <span>⚡ 疼痛類 (Algia)</span>
+        </div>
+        <div class="hero-sub" style="font-size:0.78rem; margin-top:6px;">
+            🎵 點擊 ▶️ 播放對應MP3｜檔案命名：英文詞彙.mp3 (例：Bronchoscopy.mp3)｜分類深藍標題清晰顯示
+        </div>
+    </div>
+
+    <div class="control-bar">
+        <div class="status-group">
+            <div class="live-badge">🎧 狀態：<span id="globalStatusText">就緒</span></div>
+            <div class="now-playing-card" id="globalNowPlaying">⚡ 尚未播放</div>
+        </div>
+        <button class="stop-all-btn" id="globalStopTrigger">🛑 停止全部音訊</button>
+    </div>
+
+    <!-- 四大分類動態載入區塊 -->
+    <div id="sectionsContainer"></div>
+
+    <div class="footer-note">
+        💡 提示：MP3 檔案請放置於網頁相同資料夾，並依照「英文詞彙.mp3」命名 (例如 Cystoscopy.mp3)。<br>
+        分類清楚顯示，依序為 🔍 內視鏡/檢查 · 🩺 發炎 · ✂️ 切除 · ⚡ 疼痛，深藍分類標題提升辨識度。
+    </div>
+</div>
+
+<script>
+    // ---------- 24個完整醫學資料 (分類圖示統一為單一符號，僅顯示一個) ----------
+    const termsLibrary = [
+        // 1. 內視鏡與檢查類 (Scopy / Scope)
+        { term: "Bronchoscopy", chinese: "支氣管內視鏡檢查", phonetic: "/brɑŋˈkɑskəpi/", syllable: "bron-CHOS-co-py", category: "scopy", categoryName: "🔍 內視鏡與檢查類", categoryIcon: "🔍", mp3File: "Bronchoscopy.mp3" },
+        { term: "Cystoscopy", chinese: "膀胱鏡檢查", phonetic: "/sɪˈstɑskəpi/", syllable: "sys-TOS-co-py", category: "scopy", categoryName: "🔍 內視鏡與檢查類", categoryIcon: "🔍", mp3File: "Cystoscopy.mp3" },
+        { term: "Ophthalmoscope", chinese: "眼底鏡", phonetic: "/ɑfˈθælməˌskoʊp/", syllable: "oph-THAL-mo-scope", category: "scopy", categoryName: "🔍 內視鏡與檢查類", categoryIcon: "🔍", mp3File: "Ophthalmoscope.mp3" },
+        
+        // 2. 發炎類 (Itis)
+        { term: "Bronchitis", chinese: "支氣管炎", phonetic: "/brɑŋˈkaɪtɪs/", syllable: "bron-CHI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Bronchitis.mp3" },
+        { term: "Cystitis", chinese: "膀胱炎", phonetic: "/sɪˈstaɪtɪs/", syllable: "sys-TI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Cystitis.mp3" },
+        { term: "Gastritis", chinese: "胃炎", phonetic: "/ɡæˈstraɪtɪs/", syllable: "gas-TRI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Gastritis.mp3" },
+        { term: "Hepatitis", chinese: "肝炎", phonetic: "/ˌhɛpəˈtaɪtɪs/", syllable: "hep-a-TI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Hepatitis.mp3" },
+        { term: "Dermatitis", chinese: "皮膚炎", phonetic: "/ˌdɜːrməˈtaɪtɪs/", syllable: "der-ma-TI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Dermatitis.mp3" },
+        { term: "Pancreatitis", chinese: "胰臟炎", phonetic: "/ˌpænkriəˈtaɪtɪs/", syllable: "pan-cre-a-TI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Pancreatitis.mp3" },
+        { term: "Thyroiditis", chinese: "甲狀腺炎", phonetic: "/ˌθaɪrɔɪˈdaɪtɪs/", syllable: "thy-roid-I-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Thyroiditis.mp3" },
+        { term: "Lymphadenitis", chinese: "淋巴結炎", phonetic: "/ˌlɪmfˌædəˈnaɪtɪs/", syllable: "lymph-ad-e-NI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Lymphadenitis.mp3" },
+        { term: "Encephalitis", chinese: "腦炎", phonetic: "/ɪnˌsɛfəˈlaɪtɪs/", syllable: "en-ceph-a-LI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Encephalitis.mp3" },
+        { term: "Encephalomyelitis", chinese: "腦脊髓炎", phonetic: "/ɪnˌsɛfəloʊˌmaɪəˈlaɪtɪs/", syllable: "en-ceph-a-lo-my-e-LI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Encephalomyelitis.mp3" },
+        { term: "Myelitis", chinese: "脊髓炎", phonetic: "/ˌmaɪəˈlaɪtɪs/", syllable: "my-e-LI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Myelitis.mp3" },
+        { term: "Neuritis", chinese: "神經炎", phonetic: "/nʊˈraɪtɪs/", syllable: "ny-RHI-tis", category: "itis", categoryName: "🩺 發炎類", categoryIcon: "🩺", mp3File: "Neuritis.mp3" },
+        
+        // 3. 切除手術類 (Ectomy)
+        { term: "Cystectomy", chinese: "膀胱切除術", phonetic: "/sɪˈstɛktəmi/", syllable: "sys-TEC-to-my", category: "ectomy", categoryName: "✂️ 切除手術類", categoryIcon: "✂️", mp3File: "Cystectomy.mp3" },
+        { term: "Nephrectomy", chinese: "腎臟切除術", phonetic: "/nɪˈfrɛktəmi/", syllable: "neph-REC-to-my", category: "ectomy", categoryName: "✂️ 切除手術類", categoryIcon: "✂️", mp3File: "Nephrectomy.mp3" },
+        { term: "Gastrectomy", chinese: "胃切除術", phonetic: "/ɡæˈstrɛktəmi/", syllable: "gas-TREC-to-my", category: "ectomy", categoryName: "✂️ 切除手術類", categoryIcon: "✂️", mp3File: "Gastrectomy.mp3" },
+        { term: "Thyroidectomy", chinese: "甲狀腺切除手術", phonetic: "/ˌθaɪrɔɪˈdɛktəmi/", syllable: "thy-roid-EC-to-my", category: "ectomy", categoryName: "✂️ 切除手術類", categoryIcon: "✂️", mp3File: "Thyroidectomy.mp3" },
+        { term: "Adenoidectomy", chinese: "腺樣體切除術", phonetic: "/ˌædənɔɪˈdɛktəmi/", syllable: "ad-e-noid-EC-to-my", category: "ectomy", categoryName: "✂️ 切除手術類", categoryIcon: "✂️", mp3File: "Adenoidectomy.mp3" },
+        { term: "Lymphadenectomy", chinese: "淋巴切除術", phonetic: "/ˌlɪmfˌædəˈnɛktəmi/", syllable: "lymph-ad-e-NEC-to-my", category: "ectomy", categoryName: "✂️ 切除手術類", categoryIcon: "✂️", mp3File: "Lymphadenectomy.mp3" },
+        
+        // 4. 疼痛類 (Algia)
+        { term: "Neuralgia", chinese: "神經痛", phonetic: "/nʊˈrældʒə/", syllable: "ny-RAL-gia", category: "algia", categoryName: "⚡ 疼痛類", categoryIcon: "⚡", mp3File: "Neuralgia.mp3" },
+        { term: "Ostealgia", chinese: "骨痛", phonetic: "/ˌɒstiˈældʒə/", syllable: "os-te-AL-gia", category: "algia", categoryName: "⚡ 疼痛類", categoryIcon: "⚡", mp3File: "Ostealgia.mp3" },
+        { term: "Myalgia", chinese: "肌肉痛", phonetic: "/maɪˈældʒə/", syllable: "my-AL-gia", category: "algia", categoryName: "⚡ 疼痛類", categoryIcon: "⚡", mp3File: "Myalgia.mp3" }
+    ];
+
+    // 定義分類順序 (完全依照需求：內視鏡→發炎→切除→疼痛)
+    const categoryOrder = [
+        { id: "scopy", displayName: "🔍 內視鏡與檢查類 (Scopy / Scope)", sub: "鏡檢技術 / 內視鏡" },
+        { id: "itis", displayName: "🩺 發炎類 (Itis)", sub: "炎症病理" },
+        { id: "ectomy", displayName: "✂️ 切除手術類 (Ectomy)", sub: "器官／組織切除" },
+        { id: "algia", displayName: "⚡ 疼痛類 (Algia)", sub: "疼痛症候群" }
+    ];
+
+    // ---------- 播放核心 ----------
+    let currentAudio = null;
+    let currentCardElem = null;
+    let currentGlobalIndexRef = null;
+    let progressInterval = null;
+
+    function resetProgressAndHighlight(resetGlobalText = true) {
+        if (progressInterval) {
+            clearInterval(progressInterval);
+            progressInterval = null;
+        }
+        if (currentCardElem) {
+            const fillBar = currentCardElem.querySelector('.progress-fill');
+            if (fillBar) fillBar.style.width = '0%';
+            currentCardElem.classList.remove('playing');
+            const statusSpan = currentCardElem.querySelector('.status-text');
+            if (statusSpan) statusSpan.innerText = '就緒';
+        }
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            currentAudio = null;
+        }
+        if (resetGlobalText) {
+            document.getElementById('globalNowPlaying').innerHTML = '⚡ 尚未播放';
+            document.getElementById('globalStatusText').innerText = '就緒';
+        }
+        currentCardElem = null;
+        currentGlobalIndexRef = null;
+    }
+
+    function playCardAudio(cardElement, termObj, uniqueId) {
+        resetProgressAndHighlight(true);
+        
+        const mp3Path = termObj.mp3File;
+        const audio = new Audio(mp3Path);
+        currentAudio = audio;
+        currentCardElem = cardElement;
+        currentGlobalIndexRef = uniqueId;
+        
+        cardElement.classList.add('playing');
+        const statusSpan = cardElement.querySelector('.status-text');
+        if (statusSpan) statusSpan.innerText = '播放中...';
+        document.getElementById('globalNowPlaying').innerHTML = `🎵 ${termObj.term} (${termObj.chinese})`;
+        document.getElementById('globalStatusText').innerText = '播放中';
+        
+        const fillEl = cardElement.querySelector('.progress-fill');
+        const updateProgress = () => {
+            if (audio && !audio.paused && audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                if (fillEl) fillEl.style.width = percent + '%';
+            } else if (audio && audio.paused && !audio.ended) {
+                // 保持寬度
+            } else if (audio && audio.ended) {
+                if (fillEl) fillEl.style.width = '0%';
+                if (progressInterval) clearInterval(progressInterval);
+                progressInterval = null;
+            }
+        };
+        if (progressInterval) clearInterval(progressInterval);
+        progressInterval = setInterval(updateProgress, 90);
+        
+        audio.play().catch(err => {
+            console.error(`MP3 載入失敗: ${mp3Path}`, err);
+            if (statusSpan) statusSpan.innerText = 'MP3遺失';
+            document.getElementById('globalStatusText').innerText = '檔案錯誤';
+            resetProgressAndHighlight(true);
+        });
+        
+        audio.addEventListener('ended', () => {
+            if (currentAudio === audio) {
+                if (cardElement) {
+                    cardElement.classList.remove('playing');
+                    const endSpan = cardElement.querySelector('.status-text');
+                    if (endSpan) endSpan.innerText = '就緒';
+                    const fillEnd = cardElement.querySelector('.progress-fill');
+                    if (fillEnd) fillEnd.style.width = '0%';
+                }
+                if (progressInterval) clearInterval(progressInterval);
+                progressInterval = null;
+                document.getElementById('globalNowPlaying').innerHTML = '⚡ 播放完畢';
+                document.getElementById('globalStatusText').innerText = '就緒';
+                currentAudio = null;
+                currentCardElem = null;
+                currentGlobalIndexRef = null;
+            }
+        });
+        
+        audio.addEventListener('error', () => {
+            if (currentAudio === audio) {
+                resetProgressAndHighlight(true);
+                if (statusSpan) statusSpan.innerText = '檔案遺失';
+                document.getElementById('globalStatusText').innerText = 'MP3不存在';
+                setTimeout(() => {
+                    if (document.getElementById('globalStatusText').innerText === 'MP3不存在')
+                        document.getElementById('globalStatusText').innerText = '就緒';
+                }, 1800);
+            }
+        });
+    }
+
+    function globalStopAll() {
+        resetProgressAndHighlight(true);
+    }
+
+    // ---------- 渲染四大分類 (深藍底色標題 + 單圖示) ----------
+    const sectionsContainer = document.getElementById('sectionsContainer');
+    
+    function renderSections() {
+        sectionsContainer.innerHTML = '';
+        for (let cat of categoryOrder) {
+            const currentCatId = cat.id;
+            const catTerms = termsLibrary.filter(t => t.category === currentCatId);
+            if (catTerms.length === 0) continue;
+            
+            const sectionDiv = document.createElement('div');
+            sectionDiv.className = 'section';
+            // 取該分類的單一 icon (第一個詞彙的icon)
+            const categoryIcon = catTerms[0].categoryIcon;
+            const headerHtml = `
+                <div class="section-header">
+                    <div class="section-icon">${categoryIcon}</div>
+                    <div class="section-title">${cat.displayName}</div>
+                    <div class="section-sub">${cat.sub} · ${catTerms.length}個詞彙</div>
+                </div>
+                <div class="grid" id="grid-${currentCatId}"></div>
+            `;
+            sectionDiv.innerHTML = headerHtml;
+            sectionsContainer.appendChild(sectionDiv);
+            
+            const gridContainer = sectionDiv.querySelector(`.grid`);
+            catTerms.forEach((term, idxInCat) => {
+                const uniqueCardId = `${currentCatId}_${idxInCat}_${term.term}`;
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.setAttribute('data-term-id', uniqueCardId);
+                card.innerHTML = `
+                    <div class="card-content">
+                        <div class="term-header">
+                            <div class="term-name">${term.term}</div>
+                            <div class="mini-tag">${term.category === 'scopy' ? 'Scope' : (term.category === 'itis' ? 'itis' : (term.category === 'ectomy' ? 'ectomy' : 'algia'))}</div>
+                        </div>
+                        <div class="pronounce-box">${term.phonetic}</div>
+                        <div class="syllable-line">📖 分音節：${term.syllable}</div>
+                        <div class="chinese-meaning">📘 ${term.chinese}</div>
+                        <div class="play-row">
+                            <button class="play-btn" data-term='${JSON.stringify(term)}' data-unique='${uniqueCardId}'>▶️</button>
+                            <div class="status-chip"><span class="status-text">就緒</span></div>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill"></div></div>
+                    </div>
+                `;
+                gridContainer.appendChild(card);
+            });
+        }
+        
+        document.querySelectorAll('.play-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const termDataAttr = btn.getAttribute('data-term');
+                const uniqueId = btn.getAttribute('data-unique');
+                if (termDataAttr) {
+                    const termObj = JSON.parse(termDataAttr);
+                    const parentCard = btn.closest('.card');
+                    if (parentCard && termObj) {
+                        playCardAudio(parentCard, termObj, uniqueId);
+                    }
+                }
+            });
+        });
+    }
+    
+    renderSections();
+    document.getElementById('globalStopTrigger').addEventListener('click', globalStopAll);
+</script>
+</body>
+</html>
